@@ -1,7 +1,15 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Floating Buffer Trainer</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BLD Trainer</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  html { color-scheme: light; }
+  body { margin: 0; }
+  [hidden] { display: none !important; }
+</style>
 <style>
 :root {
   /* Layout: one drill stage on top (letter pair with the buffer box right beside it, then controls and counters);
@@ -353,18 +361,190 @@ textarea {
 .status .ok { color: var(--good); font-weight: 500; }
 .status .note { color: var(--muted); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; }
-</style>
 
+/* Practice mode switch */
+.modes { display: inline-flex; align-self: flex-start; padding: 3px; gap: 3px; background: var(--sunken); border: 1px solid var(--line); border-radius: 10px; }
+.seg {
+  font: inherit;
+  font-weight: 500;
+  padding: 0.4rem 0.95rem;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.seg:hover { color: var(--ink); }
+.seg.on { color: var(--accent-ink); background: var(--accent); }
+.seg:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* LTCT list: clue and algorithm */
+.pair.code { gap: 0.04em; }
+.cue { display: flex; flex-direction: column; }
+.cue-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 12px 2px;
+  border-top: 1px solid var(--line);
+}
+.cue-row:first-child { border-top: 0; padding-top: 4px; }
+.cue-k { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cue-v { min-width: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.4rem, 4.5vw, 2rem); line-height: 1.2; overflow-wrap: anywhere; text-wrap: balance; }
+.cue-alg {
+  display: block;
+  min-width: 0;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 3.6vw, 1.45rem);
+  line-height: 1.5;
+  background: var(--sunken);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.cue-v.none, .cue-alg.none { color: var(--muted); font-family: var(--font-body); font-weight: 400; font-size: 1rem; }
+@media (max-width: 560px) { .cue-row { grid-template-columns: minmax(0, 1fr); } }
+.ltct-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.hp.code { gap: 0; }
+.hp .hc { margin-left: 0.9em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-body); font-weight: 400; font-size: 0.8rem; color: var(--muted); align-self: center; }
+</style>
+</head>
+<body>
 <div class="wrap">
   <header>
-    <h1>Floating Buffer Trainer</h1>
-    <p class="sub">Random letter pairs for the buffers you choose, in your own lettering scheme.</p>
+    <h1>BLD and Floating Buffers Trainer</h1>
+    <p class="sub">
+      A random letter pairs generator for the buffer(s) you choose,
+      in your own lettering scheme.
+    </p>
+    <p class="sub">
+      To practice 3-style, select <strong>SPEFFZ (UF)</strong> and choose
+      the <strong>UF</strong> buffer. You can customize your lettering
+      scheme in the <strong>Lettering Scheme</strong> section.
+    </p>
+    <p class="sub">
+      Developed by Gabriel Barrios. A tool for blindsolvers, by blindsolvers.
+    </p>
+
+    <button id="helpToggle" type="button" aria-expanded="false" aria-controls="helpPanel">
+      How to use ▼
+    </button>
   </header>
 
+<section id="helpPanel" hidden="">
+  <h2>How to use Floating Buffer Trainer</h2>
+
+  <ol>
+    <li>
+      <strong>Choose your buffer(s).</strong>
+      Select the buffer or buffers you want to practice.
+    </li>
+    <li>
+      <strong>Set your lettering scheme.</strong>
+      In the Lettering Scheme section, enter the letters corresponding
+      to your sticker positions.
+    </li>
+    <li>
+      <strong>Start practicing.</strong>
+      Set your timer and start the session to practice random letter pairs
+      for your selected buffer(s).
+    </li>
+    <li>
+      <strong>Practice 3-style.</strong>
+      Select <strong>SPEFFZ (UF)</strong> as your lettering scheme and
+      choose the <strong>UF</strong> buffer.
+    </li>
+  </ol>
+
+  <hr>
+
+  <h2>Training Tips</h2>
+
+  <h3>1. Practice your letter pairs</h3>
+  <p>
+    Set the timer to <strong>2 seconds</strong> and press
+    <strong>Start</strong>. Whenever a letter pair appears, try to recall
+    the word you associate with that pair in your mind before the next
+    pair appears. Repeat this for every pair throughout the session.
+  </p>
+  <p>
+    If you struggle to recall a particular pair, stop the session and
+    consult your letter list. Once you have reviewed it, return to
+    practicing. <strong>Just one minute of practice a day can make
+    a difference!</strong>
+  </p>
+
+  <h3>2. Learn 3-style commutators</h3>
+  <p>
+    Select the <strong>SPEFFZ</strong> lettering scheme and set the timer
+    to <strong>6 seconds</strong>. Whenever a new letter pair appears,
+    execute the corresponding commutator on your cube, followed by its
+    inverse. Repeat this for every letter pair displayed.
+  </p>
+  <p>
+    Adjust the timer to suit your pace. As you become more comfortable
+    with the commutators, challenge yourself by gradually reducing the
+    time.
+  </p>
+  <h3>3. M2/OP and intermediate methods users</h3>
+ <p>
+  If you are learning intermediate methods such as OP or M2,
+  set the timer to <strong>15 seconds</strong> and press
+  <strong>Start</strong>.
+</p>
+<p>
+  Whenever a new letter pair appears, identify the two targets.
+  First, send the <strong>first target</strong> to the word you
+  associate with the first letter. Then, send the
+  <strong>second target</strong> to the word associated with the
+  second letter. Practice recalling and executing both targets
+  in the correct order before the next pair appears.
+</p>
+<p>
+  Take your time to recall the targets and their corresponding
+  algorithms accurately. Once you feel comfortable with the pace,
+  gradually reduce the timer to challenge yourself and improve
+  your recall speed.
+</p>
+  <h3>4. LTCT list: clue and algorithm</h3>
+  <p>
+    Press <strong>LTCT list</strong> at the top of the practice card. Each pair
+    appears the way it is written in your sheet, for example
+    <strong>J[O]</strong>, with its memo clue and its algorithm underneath.
+    The timer, <strong>Next</strong>, the space bar and the history work as in
+    letter-pair mode.
+  </p>
+  <p>
+    Untick <strong>Show clue</strong> or <strong>Show algorithm</strong> to test
+    yourself, and choose the first letters you want to focus on. To change the
+    list, edit it in the <strong>LTCT list</strong> section at the bottom of the
+    page: one pair per line (Code, Algorithm, Clue), separated by tabs, so you
+    can paste straight from your spreadsheet.
+  </p>
+  <h3>5. Future work</h3>
+ <p>
+  Use a buffer whose name starts with <strong>LTCT</strong> to enable bracket notation and the LTCT target restriction. 
+</p>
+  <p>
+  Include 4BLD and 5BLD. FB using Speffz. 
+</p>
+
+</section>
+
   <section class="card stage" aria-label="Practice">
+    <div class="modes" role="group" aria-label="Practice mode">
+      <button type="button" class="seg on" id="modePairs" aria-pressed="true">Letter pairs</button>
+      <button type="button" class="seg" id="modeLtct" aria-pressed="false">LTCT list</button>
+    </div>
     <div class="drill idle" id="drill">
       <div class="bufbox" id="bufBox"><span class="bufbox-k">Buffer</span><span class="bufbox-v" id="bufName">—</span></div>
       <div class="pair" id="pair" role="img" aria-label="No pair yet"><span class="l" id="l1">–</span><span class="l" id="l2">–</span></div>
+    </div>
+    <div class="cue" id="cue" hidden>
+      <div class="cue-row" id="cueClueRow"><span class="cue-k">Clue</span><span class="cue-v none" id="cueClue">—</span></div>
+      <div class="cue-row" id="cueAlgRow"><span class="cue-k">Algorithm</span><code class="cue-alg none" id="cueAlg">—</code></div>
     </div>
     <p class="hint" id="stageMsg"></p>
     <div class="controls">
@@ -376,13 +556,17 @@ textarea {
       </label>
       <span class="err" id="intervalErr" hidden>Enter 0.1 to 3600 seconds.</span>
       <label class="check" for="avoid"><input type="checkbox" id="avoid" checked> Don't repeat the last pair</label>
+      <span class="ltct-opts" id="ltctOpts" hidden>
+        <label class="check" for="showClue"><input type="checkbox" id="showClue" checked> Show clue</label>
+        <label class="check" for="showAlg"><input type="checkbox" id="showAlg" checked> Show algorithm</label>
+      </span>
       <span class="spacer"></span>
       <button type="button" class="btn" id="resetBtn">Reset session</button>
     </div>
     <dl class="stats">
       <div class="stat"><dt>Pairs shown</dt><dd id="statCount">0</dd></div>
       <div class="stat"><dt>Valid pairs</dt><dd id="statValid">0</dd></div>
-      <div class="stat"><dt>Buffers on</dt><dd id="statBuffers">0</dd></div>
+      <div class="stat"><dt id="statBuffersLabel">Buffers on</dt><dd id="statBuffers">0</dd></div>
     </dl>
   </section>
 
@@ -396,7 +580,7 @@ textarea {
         </div>
       </div>
       <ul class="chips" id="chips"></ul>
-      <p class="small" style="margin:12px 0 0">The number beside each buffer is how many ordered pairs it can show.</p>
+      <p class="small" id="bufNote" style="margin:12px 0 0">The number beside each buffer is how many ordered pairs it can show.</p>
       <details class="colors" id="colorsBox">
         <summary>Buffer colors</summary>
         <p class="small">Give each buffer 1 to 3 colors. With more than one, the buffer box is striped.</p>
@@ -418,13 +602,27 @@ textarea {
   <details class="card scheme" id="schemeBox">
     <summary>Lettering scheme<span class="small" id="schemeMeta"></span></summary>
     <div class="scheme-body">
-      <p class="help">Start each buffer with a line <code>Name: letters</code>, the letters of the buffer piece. The lines under it, one piece per line, are the pieces that buffer may use. Separate letters with spaces or commas. The same letters can appear under several buffers; inside one buffer each letter can appear only once. Blank lines and lines starting with <code>#</code> are ignored.</p>
+      <p class="help">Start each buffer with a line <code>Name: letters</code>, the letters of the buffer piece. The lines under it, one piece per line, are the pieces that buffer may use. Letters in one line means that those letters belong to the same piece (the program will not generate letter pairs involving letters belonging to one same piece). Separate letters with spaces or commas. A buffer whose name starts with <code>LTCT</code> is shown as <code>[A]B</code>, and the first letter of each piece line can only be the bracketed one, never the second. The same letters can appear under several buffers. See SPEFFZ(UF) as an example. Use <code>#</code> for comments.</p>
       <textarea id="schemeText" rows="14" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Buffers and their pieces" aria-describedby="schemeStatus"></textarea>
       <div class="status" id="schemeStatus" aria-live="polite"></div>
       <div class="row">
         <button type="button" class="btn primary" id="applyBtn">Apply scheme</button>
-        <button type="button" class="btn" id="revertBtn">Revert changes</button>
+        <button type="button" class="btn" id="revertBtn" disabled>Revert changes</button>
         <button type="button" class="btn" id="exampleBtn">Load example</button>
+      </div>
+    </div>
+  </details>
+
+  <details class="card scheme" id="ltctBox" hidden>
+    <summary>LTCT list<span class="small" id="ltctMeta"></span></summary>
+    <div class="scheme-body">
+      <p class="help">One pair per line: the code (for example <code>J[O]</code>), the algorithm, then the clue, separated by tabs. You can paste straight from your spreadsheet (columns Code, Algorithm, MBLD). A <code>|</code> also works as a separator. The algorithm and the clue can be left empty. Lines starting with <code>#</code> are ignored. Your changes stay in this browser.</p>
+      <textarea id="ltctText" rows="14" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="LTCT list, one pair per line" aria-describedby="ltctStatus"></textarea>
+      <div class="status" id="ltctStatus" aria-live="polite"></div>
+      <div class="row">
+        <button type="button" class="btn primary" id="ltctApply">Apply list</button>
+        <button type="button" class="btn" id="ltctRevert" disabled>Revert changes</button>
+        <button type="button" class="btn" id="ltctDefault">Load original list</button>
       </div>
     </div>
   </details>
@@ -501,6 +699,13 @@ textarea {
     'J H R K',
     'G E M S',
     'T U V D',
+    'Uf(+):Q X 1',
+    'A D C',
+    'G W N L',
+    'Y I P O',
+    'F H R K',
+    'J E M S',
+    'T U V B',
     'UFr(W):1 2 3',
     'A AA',
     'B BB',
@@ -565,8 +770,273 @@ textarea {
     'G L U',
     'K P V',
     'O T W',
-    'S H X'
+    'S H X',
+    'LTCT: X Y Z',
+    'A E F',
+    'B H G',
+    'C I J',
+    'U L O',
+    'T N M',
+    'D S R',
+    'V P K'
   ].join('\n');
+
+  // LTCT list: Code <tab> Algorithm <tab> Clue, one pair per line.
+  var LTCT_DEFAULT = [
+    "J[K]\ty U R U R' U' R' D' R U' R' D R2 U R'\tS. Hawking con cohetes",
+    "J[H]\tR U2 R2 U' R2 U' R2 U' L U' R U L\tHadj",
+    "J[E]\tx M U2 R2 U' R2 U' R2 U' L U' R U\tHershey",
+    "J[R]\tD' R B2 R' D L U2 L U L2\tJardin",
+    "J[F]\tU2 R2 D' r U2 r' D R U2 R\tHoofs",
+    "J[G]\tR U2 R' U' R2 D R' U' R D' R2 U'\tJaguarundi",
+    "J[S]\ty D' U R U R' U' R' D' R U' R' D R2 U R'\tJaser (f,chatear)",
+    "J[O]\ty D U R U R' U' R' D' R U' R' D R2 U R'\tle journal",
+    "J[N]\ty D2: U R U R' U' R' D' R U' R' D R2 U R'\tjoindre",
+    "J[P]\tR B2 R' D L U2 L U L2 D\tle jupe",
+    "J[M]\tD2 R B2 R' D L U2 L U L2 D\tjazzman",
+    "J[L]\tD R B2 R' D L U2 L U L2 D2\tJoli (f)",
+    "F[R]\tR2 D' R2 D R' D' U R' D R D' U2 R' U R D\tla France",
+    "F[J]\tU' R2'F2 RU2 R U2 R' F2 R U'R'UR U2\tFuji",
+    "F[I]\tU' f R' f' R U2 R U2 R' U2 S'\tPhineas",
+    "F[H]\tU R U R' U R2 D R' U' R D' R' U' R'\tFish hook",
+    "F[G]\tU' R U' R' U R U' R' U' R U R2 D' R U' R' D R\tle fromage",
+    "F[S]\ty U R' U R2 D R' U' R D' R' U' R' U R\tFantasía",
+    "F[M]\tD R U R' D' R U' R2 U' D R D' R D R' U R' D' R2\tla faim (hunger)",
+    "F[N]\ty D'U R' U R2 D R' U' R D' R' U' R' U R D'\tla fenetre (window)",
+    "F[L]\tF2 U2 F2 R U' R D R' U2 R2 D' R2 U' R' U'\tla foile (madness)",
+    "F[O]\tU' R U' R' U R U2 R' U R' D R2 U' R' U R2 D' R2 U'\tle four (oven)",
+    "F[P]\tD R2 D' R2 D R' D' U R' D R D' U2 R' U R\tfrappe",
+    "F[K]\ty DU R' U R2 D R' U' R D' R' U' R' U R D'\tFrankenstein",
+    "E[S]\tU L' B2 L D' R' U2 R' U' R2 D U'\tEscorpión",
+    "E[H]\tU' R' U2 R U R2' D' R U R' D R2 U2\tHechicero//",
+    "E[I]\tU R2 D r' U2 r D' R' U2 R' U2\tEinstein //",
+    "E[J]\tU R U2 R' U' F' R U R' U' R' F R2 U' R'\tEngranaje",
+    "E[G]\tR U R D R' U R D' R2' U' R U' R' U'\tEagle",
+    "E[K]\tD' U L' B2 L D' R' U2 R' U' R2 U'\tEureka",
+    "E[R]\tD': U R' U' R U R D R' U R D' R2 U' R U'\tErreur",
+    "E[M]\tD2: U R' U' R U R D R' U R D' R2 U' R U'\temerald",
+    "E[O]\tD2 U L' B2 L D' R' U2 R' U' R2 D' U'\técole",
+    "E[N]\tD' U L' B2 L D' R' U2 R' U' R2 D2 U'\tEntumecido",
+    "E[L]\tD: U R' U' R U R D R' U R D' R2 U' R U'\tElliot Kobelansky",
+    "E[P]\tU R' U' R U R D R' U R D' R2 U' R U'\tEpic battle",
+    "I[O]\tD2: R D' R' D R2 U' R' D' R2 D R U D' R' D R2\tIonizar",
+    "I[M]\ty R U' D' R' U2 R U' R2 D' R U' R' D R2 D R'\tImpresora",
+    "I[G]\tU R U' R' U2 R U' R2 D' R U' R' D R U'\tIguana",
+    "I[E]\tR2 B2 R' U2 R' U2 R B2 R' U R U' R' U'\tInternet",
+    "I[H]\tR' U R U' R' U R U R' U' R2 D R' U R D' R' U\tIxchel",
+    "I[F]\tU'R U2 R2 D' R U2 R' D R2 U' R' U R U' R' U2\tInfinito",
+    "I[S]\tR D' R' D R2 U' R' D' R2 D R U D' R' D R2\tInsecte",
+    "I[N]\tD':R D' R' D R2 U' R' D' R2 D R U D' R' D R2\tIndice (indicio, pista)",
+    "I[K]\tD:R D' R' D R2 U' R' D' R2 D R U D' R' D R2\tIce King",
+    "I[L]\tD R U F' U' R' U R U' R' U2 R F U' R' U2 D'\tIsle",
+    "I[P]\tR U F' U' R' U R U' R' U2 R F U' R' U2\tIpad",
+    "I[R]\tD' R U F' U' R' U R U' R' U2 R F U' R' U2 D\tIran",
+    "G[O]\tU2 R U R' U2 R2 D R' U R D' R2 U'\tGolliat",
+    "G[L]\tU' R' D' R U' R' D R2 U' R' U' R U2 R' U\tla glace (ice)",
+    "G[I]\tU R' D' R U' R' D R U2 R U R' U2 R U R' U'\tGitana",
+    "G[J]\tU R2 U R2 U R D' R U' R' D R U' R2\tGranja",
+    "G[E]\tL' U2 R U' L U R' U L' U L U\tGuepardo",
+    "G[F]\tU2 R' D R2 U'R'U'R U2 R2 D' R U\tGaffer",
+    "G[P]\tR D R' U2 R2 D' R2 U' R' U' F2 U2 F2 R U'\tle goupil (fox)",
+    "G[K]\tD'U2 R U R' U2 R2 D R' U R D' R2 U'\tgeek",
+    "G[R]\tD' R D R' U2 R2 D' R2 U' R' U' F2 U2 F2 R U' D\tla garre (station)",
+    "G[S]\tU2 R D' R2' U R U2 R' U R U2 R D R' U\tla gouse (glove of garlic)",
+    "G[M]\tU' D R' D' R U' R' D R2 U' R' U' R U2 R' U D'\tla gomme (eraser)",
+    "G[N]\tDU2 R U R' U2 R2 D R' U R D' R2 U'D'\tle genou (knee)",
+    "H[K]\tU R2 D' R U R' D R2 U R' U2 R\tChuck Norris",
+    "H[P]\tU R' U' R U2 R' U' R2 D R' U' R D' R' U'\tChip y dale",
+    "H[I]\tU R' U R U R' U' R' D' R U' R' D R2\tChichicastenango",
+    "H[J]\tU R U' R' U2 R U' R' U2 R' D' R U R' D R U'\tShahada",
+    "H[E]\tU' R' U' R U R' U' R2 D R' U R D' R' U2 R' U R U'\tCherenkov",
+    "H[R]\tD':U R' U' R U2 R' U' R2 D R' U' R D' R' U'\tChurri",
+    "H[S]\tD': U R2 D' R U R' D R2 U R' U2 R\tchaussette",
+    "H[M]\tD2: U R' U' R U2 R' U' R2 D R' U' R D' R' U'\tChamam",
+    "H[N]\tR D2 R' U R D' R2 U R U R' U2 R2 D' R'\tChanteur",
+    "H[L]\tD:U R' U' R U2 R' U' R2 D R' U' R D' R' U'\tShalom",
+    "H[O]\tD: U R2 D' R U R' D R2 U R' U2 R\tShock",
+    "H[F]\tU' L' U' L U' R U' L' U R' U2 L\tChefsito",
+    "C[F]\tU R U R' U' R B2 R' U2 R U2 R B2 R2\tClifford",
+    "C[E]\tU R' U2 R' D' r U2 r' D R2 U2\tClint Eastwood",
+    "C[S]\tR D' R' U2 R' U' R2 D r' U2 M'\tCassandra",
+    "C[R]\tU R U R2 D' R2 U' R D R' r' U2 M'\tLa creme",
+    "C[G]\tU' R D R' U' R D' R2 U R U' R' U' R U R' U' R\tColgate",
+    "C[H]\tU R U R2 D' R U R' D R2 U2 R'\tCucaracha",
+    "C[M]\tU' D R' U D' R' D R D' R' U' R U D R2 D' R2\tcamello",
+    "C[N]\tD':R D' R' U2 R' U' R2 D r' U2 M'\tle canard",
+    "C[L]\tU' R' U D' R' D R D' R' U' R U D R2 D' R2 D\tla clè (key)",
+    "C[O]\tU' R U R' U' D R' D' R2 U D R' D' R U' R2 U\tle coq (rooster)",
+    "C[P]\tU' D' R' U D' R' D R D' R' U' R U D R2 D' R2 D2\tle canapè",
+    "C[K]\tD:R D' R' U2 R' U' R2 D r' U2 M'\tle cake",
+    "A[G]\tU2 R' U' R2 D R' U' R D' R2 U2 R U\tAngel",
+    "A[H]\tR' D' R U R' D R2 U' R' U R U R' U' R U R'\tAsh",
+    "A[I]\tR' U' R U2 R' F' R U R' U' R' F R2 U R' U2 R U\tAim",
+    "A[J]\tU2 R U2 R D r' U2 r D' R2 U'\tAJ",
+    "A[P]\tU R2' U R U2 R D r' U2 r U'D'\tApple",
+    "A[O]\tU R U R2' D' r U2 M U R' D R\tAorta",
+    "A[K]\tR U' D R D' R' D R U R' U' D' R2 D R2 U D'\tAsk",
+    "A[R]\tD' U R2' U R U2 R D r' U2 r U'\tl'arbre",
+    "A[S]\tD' R U' D R D' R' D R U R' U' D' R2 D R2 U\tl'assiette(plate)",
+    "A[M]\tD2 U R2' U R U2 R D r' U2 r U' D\tl'amour",
+    "A[N]\tU D R U R2 D' r U2 M U R' D R D'\tAnillo",
+    "A[L]\tD U R2' U R U2 R D r' U2 r U' D2\tl'allumette (fosforo)",
+    "B[J]\tR' U2 R U2 R' F' R U R' U' R' F R2 U'\tBruja",
+    "B[I]\tR2 U R' D' R U R' D R' U' R2 U' R2 U'\tBee",
+    "B[F]\tU R' U' R U2 R D R' U' R D' R2 U R U' R' U R U\tBlindfold",
+    "B[E]\tR' D' R U' R' D R2 U2 R' U R U R' U2\tBelt",
+    "B[P]\tR' U2 R U' R2' D' R U' R' D R2 U'\tBiceps",
+    "B[R]\tD'R' U2 R U' R2' D' R U' R' D R2 U'D\tBrûler",
+    "B[L]\tD R' U2 R U' R2' D' R U' R' D R2 U' D'\tBlanche",
+    "B[N]\tU' D R U2 R' U R U R2 D' R U R' D R U D'\tBannière",
+    "B[M]\tD2 R' U2 R U' R2 D' R U' R' D R2 U' D2\tbamboo",
+    "B[S]\tR D'R U R' D' R U R' D R' U' R2 U' R2 U' R D R'\tBassin",
+    "B[K]\tU' D' R U2 R' U R2 D R' U R D' R2 U2 D\tBasket",
+    "B[O]\tU' R U2' R' U R U R2' D' R U R' D R U\tBiot Savart",
+    "U[M]\tU R D R U' R' U2 R U' R' D' R' D R U' R' U' D'\tUltimatu",
+    "U[S]\ty' D R' D2 r U2 r' D R2 U' R' U2 R' D R D'\tUltrasonido",
+    "U[R]\tU D' R2 D R2 U' R' U2 R U' R2 D' R U' R U' D\tUrine",
+    "U[K]\tD' R2' F' R2 UD' F' D F' U' F R2' FD\tUruk Hai",
+    "U[N]\tU D2 R' U R D' R2 U R U2 R' U R2 U' D'\tUnit",
+    "U[P]\tU2 D' R U' R' D R2 U' R' U2 R U' R2 U2\tusurper",
+    "U[I]\tD' R U' r' F M' U r' F2 r U2 D\tUbiquite",
+    "U[H]\tL D' L2' U L U2' L' U L2 D L' U\tCasa Usher",
+    "U[J]\tD2 r' F2 r D R' F2 R D' r2 D r2 D2\twǎn huì (晚会 — evening party / gala",
+    "U[G]\tU D' R' D R2 U' R' U2 R U' R2 D' R U2 D\tUrology",
+    "U[E]\tD' r2 D r F2 r' D r2 D r' F r\tHuesos (billy y mandy)",
+    "U[F]\tU r' F R F' M' U' R U2 R' U\tUfologist",
+    "T[H]\tD L D' L2' U L U2' L' U L2 D L' UD'\tTechnologia",
+    "T[O]\tR2' F' R2 UD' F' D F' U' F R2' F\tToro",
+    "T[P]\tU R2 D R2 U' R' U2 R U' R2 D' R U' R U'\tTromp",
+    "T[G]\tU R' D R2 U' R' U2 R U' R2' D' R U2\tTargaryen",
+    "T[S]\tU D' R' U R D' R2 U R U2 R' U R2 U' D2\tT-shirt",
+    "T[L]\tU2 R U' R' D R2 U' R' U2 R U' R2 U2 D'\tTableau",
+    "T[K]\ty U2 R' D2 r U2 r' D R2 U' R' U2 R' D R U2 y'\tTik Tak (floricienta)",
+    "T[R]\tU D R D R U' R' U2 R U' R' D' R' D R U' R' U' D2\tterres",
+    "T[I]\tR U' r' F M' U r' F2 r U2\ttissu",
+    "T[J]\tD' r' F2 r D R' F2 R D' r2 D r2 D\tTajín",
+    "T[E]\tr2 D r F2 r' D r2 D r' F r D'\tToro-E",
+    "T[F]\tU D r' F R F' M' U' R U2 R' U D'\tTorfernior",
+    "V[H]\tD' L D' L2' U L U2' L' U L2 D L' UD\t",
+    "V[O]\tU D R' U R D' R2 U R U2 R' U R2 U'\t",
+    "V[E]\tU R U2 R' D' r U2 r' D R2 U' R2' U'\t",
+    "V[N]\ty 'R' D2 r U2 r' D R2 U' R' U2 R' D R\t",
+    "V[I]\tD2 R U' r' F M' U r' F2 r E2\t",
+    "V[R]\ty U D' R U' R' D R2 U' R' U2 R U' R2 U' y'\t",
+    "V[L]\tU D' R D R U' R' U2 R U' R' D' R' D R U' R' U'\t",
+    "V[M]\ty D' R2 D R2 U' R' U2 R U' R2 D' R U' R D\t",
+    "V[S]\ty U' R2' F' R2 UD' F' D F' U' F R2' F U\t",
+    "V[J]\tD r' F2 r D R' F2 R D' r2 D r2 D\t",
+    "V[G]\ty D' R' D R2 U' R' U2 R U' R2' D' R U' D\tVagabonde",
+    "V[F]\ty r' F R F' M' U' R U2 R' U2\t",
+    "L[G]\tU' L D' L2' U' L U2' L' U' L2 D L'\tlangue",
+    "L[F]\tL' U' L D' L2' U' L U2 L' U' L2 D\t",
+    "L[E]\tU' R' D' r U2 r' D R2 U' R' U'\t",
+    "L[J]\tD' U2 r' F2 r U' M F' r U R' D\tLuffy",
+    "L[H]\tU R2 U R U R' U2 R2 D R' U R U' D'\tleprechaun",
+    "L[I]\tU2 D' R' U' R2 D r' U2 r D' R' D'\t",
+    "L[M]\tU D R2 U' R U2 R' U' R2 D R' U' R U' D2\tLima",
+    "L[S]\tL2 U' R' D' r U2 r' D R2 U' R' U' L2\t",
+    "L[R]\tL:[LG]\tLorentz",
+    "L[K]\tD r' U2 r U' R' U R D' R' U2 R' U' R2\t",
+    "L[P]\ty R U r' F2 r U' M F' r U R' U R'\t",
+    "L[N]\tL' U' R' D' r U2 r' D R2 U' R' U' L\t",
+    "M[G]\tD U' L D' L2' U' L U2' L' U' L2 D L' D'\t",
+    "M[F]\tD L' U' L D' L2' U' L U2 L' U' L2\t",
+    "M[E]\tDU' R' D' r U2 r' D R2 U' R' U'D'\tmaisons",
+    "M[H]\tU D R2 U R U R' U2 R2 D R' U R U'\tMasha",
+    "M[J]\tU2 r' F2 r U' M F' r U R'\t",
+    "M[I]\tU2 D2 R' U' R2 D r' U2 r D' R' D2\t",
+    "M[L]\tL' [E][L]\tmiel ala france",
+    "M[O]\tD2 r' U2 r U' R' U R D' R' U2 R' U' R2 D'\tmonde",
+    "M[P]\tL' [E][P]\t",
+    "M[K]\tL' [E][K]\t",
+    "M[R]\tU D2 R2 U' R U2 R' U' R2 D R' U' R U' D\tMer",
+    "M[S]\tD L' U' R' D' r U2 r' D R2 U' R' U' L D'\t",
+    "P[G]\tD' U' L D' L2' U' L U2' L' U' L2 D L' D\t",
+    "P[F]\tD' L' U' L D' L2' U' L U2 L' U' L2 D2\t",
+    "P[E]\tB: [C][E]\tPoupeé",
+    "P[H]\tU D' R2 U R U R' U2 R2 D R' U R U'\t",
+    "P[J]\tU R D R' U' R D' R2 U2 R U' R' U' R U'\t",
+    "P[I]\tU2 R' U' R2 D r' U2 r D' R'\tpluie",
+    "P[O]\tD' L' U' R' D' r U2 r' D R2 U' R' U' L D\t",
+    "P[R]\ty D' R U r' F2 r U' M F' r U R' U R' D\tPortable",
+    "P[S]\tr' U2 r U' R' U R D' R' U2 R' U' R2 D\tpaysans",
+    "P[M]\tD U' R' D' R U2 R U R2 D' r U2 r' D2 R U D'\tpomme",
+    "P[N]\tL' U' D' R' D' r U2 r' D R2 U' R' U' D L\tpanda",
+    "P[L]\tU R2 U' R U2 R' U' R2 D R' U' R U' D'\tPelé",
+    "D[E]\tU D' R U2 R' D' r U2 r' D R2 U' R2 U' D\tDemon",
+    "D[F]\ty D' r' F R F' M' U' R U2 R' U2 D\t",
+    "D[H]\tD2 L D' L2' U L U2' L' U L2 D L' UD2\t",
+    "D[G]\tU D R' D R2 U' R' U2 R U' R2 D' R U2 D\t",
+    "D[J]\tr' F2 r D R' F2 R D' r2 D r2\t",
+    "D[I]\tL [H][I]\t",
+    "D[M]\tU2 D R U' R' D R2 U' R' U2 R U' R2 E2\tDumbo",
+    "D[N]\tD R2 F' R2 U D' F' D F' U' F R2 F D'\tDinorey",
+    "D[L]\tU D R2 D R2 U' R' U2 R U' R2 D' R U' R U' D'\t",
+    "D[O]\tU'R' D2 r U2 r' D R2 U' R' U2 R' D R\t",
+    "D[P]\tL [H][P]\t",
+    "D[K]\tU R' U R D' R2 U R U2 R' U R2 U' D\t",
+    "R[P]\tU D' R2 U' R U2 R' U' R2 D R' U' R U'\t",
+    "R[O]\tL [B][O]\trose",
+    "R[L]\tU' R' D' R U2 R U R2 D' r U2 r' D2 R U\tRelevé",
+    "R[N]\tD' r' U2 r U' R' U R D' R' U2 R' U' R2 D2\treine",
+    "R[M]\tL2' [F][G]\t",
+    "R[K]\tD2 L' U' R' D' r U2 r' D R2 U' R' U' L D2\trakija",
+    "R[F]\tD2 L' U' L D' L2' U' L U2 L' U' L2 D'\t",
+    "R[E]\tD2 U' R' D' r U2 r' D R2 U' R' U' D2\tregarder",
+    "R[G]\tD2 U' L D' L2' U' L U2' L' U' L2 D L' D2\t",
+    "R[H]\tU D2 R2 U R U R' U2 R2 D R' U R U'\t",
+    "R[J]\tD U2 r' F2 r U' M F' r U R' D'\t",
+    "R[I]\tB': [H][K]\t",
+    "S[N]\ty' U2 D F' R U R U' R' F R U2 R' U2 R U R2 U2 D'\t",
+    "S[M]\tD2' R2 U R U2 R D R' U' R U r' U2 r D\t",
+    "S[K]\tL:[GK]\t",
+    "S[P]\tD2 L' U R U R2 D' r U2 r' D R U L D2\t",
+    "S[O]\tD R D R' U2 R' U' R2 D r' U2 r D2 R' D'\t",
+    "S[L]\tL:[G][L]\tsiel",
+    "S[F]\tD2 U R U R2' D' r U2 r' D R U D2\tscientifique",
+    "S[E]\tD2 U' R U2' R' U M F R' F' r U' D2\t",
+    "S[G]\tUD' R' U' R D' R2 U2 R U' R' U' R2 U' D2\t",
+    "S[H]\tU2 D R' D R2 U R' U2 R U R2 D' R U' D'\t",
+    "S[J]\tD' R D r' U2 r D' R2 U R U2 D\t",
+    "S[I]\tU D R U R' D R2 U R' U2 R U R2 U' D2\t",
+    "N[O]\tU D F' R U R U' R' F R U2 R' U2 R U R2 U' D\tnouvelle",
+    "N[L]\tD R2 U R U2 R D R' U' R U r' U2 r D2\t",
+    "N[S]\tL': [AN]\t",
+    "N[R]\tD L' U R U R2 D' r U2 r' D R U L D'\t",
+    "N[K]\tR D R' U2 R' U' R2 D r' U2 r D2 R'\tNickelodeon",
+    "N[P]\tL2' [H][P]\t",
+    "N[F]\tD U R U R2' D' r U2 r' D R U D'\t",
+    "N[E]\tD U' R U2' R' U M F R' F' r U' D\t",
+    "N[G]\tU D2 R' U' R D' R2 U2 R U' R' U' R2 U' D'\tNigachu",
+    "N[H]\tU2 R' D R2 U R' U2 R U R2 D' R U'\tel Nosh",
+    "N[J]\tD2 R D r' U2 r D' R2 U R U2 D\t",
+    "N[I]\tU R U R' D R2 U R' U2 R U R2 U' D'\t",
+    "O[K]\tU F' R U R U' R' F R U2 R' U2 R U R2 U' D\t",
+    "O[P]\tR2 U R U2 R D R' U' R U r' U2 r D'\t",
+    "O[N]\tL': [OE]\tOntario",
+    "O[M]\tL' U R U R2 D' r U2 r' D R U L\t",
+    "O[S]\tL2':[OE]\t",
+    "O[R]\tL2 U R U R2 D' r U2 r' D R U L2\t",
+    "O[G]\tU D R' U' R D' R2 U2 R U' R' U' R2 U'\toignon",
+    "O[H]\tU2 D' R' D R2 U R' U2 R U R2 D' R U' D\t",
+    "O[I]\tU D' R U R' D R2 U R' U2 R U R2 U' D\tolive",
+    "O[J]\tD R D r' U2 r D' R2 U R U2 D'\t",
+    "O[F]\tU R U R2' D' r U2 r' D R U\t",
+    "O[E]\tU' R U2' R' U M F R' F' r U'\t",
+    "K[S]\ty F' R U R U' R' F R U2 R' U2 R U R2 U' D\t",
+    "K[R]\tD' R2 U R U2 R D R' U' R U r' U2 r\tcroire",
+    "K[O]\ty R: [JO]\t",
+    "K[L]\tD' L' U R U R2 D' r U2 r' D R U L D\tkaleidoskops",
+    "K[N]\tL':[KE]\tKingPin",
+    "K[M]\tL' U D' R U R2 D' r U2 r' D R U D L\tkimono",
+    "K[F]\tD'U R U R2' D' r U2 r' D R U D\tKirchoff",
+    "K[E]\tD' U' R U2' R' U M F R' F' r U' D\t",
+    "K[G]\tU R' U' R D' R2 U2 R U' R' U' R2 U' D\tkangaroo",
+    "K[J]\tR D r' U2 r D' R2 U R U2 D'\tCojo",
+    "K[H]\tL' D L2 U L' U2 L U L2 D' L U\tKhazad Dum",
+    "K[I]\tU D2 R U R' D R2 U R' U2 R U R2 U' D\tKinder"
+  ];
+  var LTCT_DEFAULT_TEXT = LTCT_DEFAULT.join('\n');
 
   function $(id) { return document.getElementById(id); }
   var el = {
@@ -578,7 +1048,12 @@ textarea {
     hist: $('hist'), histEmpty: $('histEmpty'),
     schemeBox: $('schemeBox'), schemeMeta: $('schemeMeta'), text: $('schemeText'), status: $('schemeStatus'),
     applyBtn: $('applyBtn'), revertBtn: $('revertBtn'), exampleBtn: $('exampleBtn'),
-    bufBox: $('bufBox'), colorRows: $('colorRows'), colorsReset: $('colorsReset')
+    bufBox: $('bufBox'), colorRows: $('colorRows'), colorsReset: $('colorsReset'),
+    modePairs: $('modePairs'), modeLtct: $('modeLtct'), cue: $('cue'), cueClueRow: $('cueClueRow'), cueAlgRow: $('cueAlgRow'),
+    cueClue: $('cueClue'), cueAlg: $('cueAlg'), ltctOpts: $('ltctOpts'), showClue: $('showClue'), showAlg: $('showAlg'),
+    statBuffersLabel: $('statBuffersLabel'), bufH: $('bufH'), bufNote: $('bufNote'), colorsBox: $('colorsBox'),
+    ltctBox: $('ltctBox'), ltctMeta: $('ltctMeta'), ltctText: $('ltctText'), ltctStatus: $('ltctStatus'),
+    ltctApply: $('ltctApply'), ltctRevert: $('ltctRevert'), ltctDefault: $('ltctDefault')
   };
 
   /* ---------- buffer colors ---------- */
@@ -634,7 +1109,7 @@ textarea {
   }
   function setBox(name) {
     state.currentBuf = name;
-    var shown = name || (state.bufData[0] && state.bufData[0].name);
+    var shown = name || (state.mode === 'ltct' ? 'LTCT' : (state.bufData[0] && state.bufData[0].name));
     styleTag(el.bufBox, colorsFor(shown));
   }
 
@@ -770,17 +1245,46 @@ textarea {
     return { defs: defs, errors: errors };
   }
 
+  // Add before buildBufData()
+function isLtct(name) {
+  return /^ltct/i.test(name);
+}
+  
+
   // For every buffer, the letters of its target pieces. A pair (x, y) is valid when x and y sit on different target pieces;
   // the buffer's own piece is not one of its targets.
   function buildBufData(defs) {
     return defs.map(function (d) {
-      var letters = [], pidx = [], S = 0, Q = 0;
+      var letters = [], pidx = [], first = [], S = 0, Q = 0;
+      var ltct = isLtct(d.name);
       d.targets.forEach(function (t, k) {
-        t.letters.forEach(function (l) { letters.push(l); pidx.push(k); });
+        t.letters.forEach(function (l, li) {
+          letters.push(l);
+          pidx.push(k);
+          first.push(li === 0);
+        });
         S += t.letters.length;
         Q += t.letters.length * t.letters.length;
       });
-      return { name: d.name, letters: letters, pidx: pidx, count: S * S - Q, pieces: d.targets.length };
+
+      var count = S * S - Q;
+      if (ltct) {
+        // The first letter of each target piece can only be the first (bracketed) letter.
+        count = 0;
+        d.targets.forEach(function (t) {
+          count += t.letters.length * (S - t.letters.length - (d.targets.length - 1));
+        });
+      }
+
+      return {
+        name: d.name,
+        letters: letters,
+        pidx: pidx,
+        first: first,
+        ltct: ltct,
+        count: count,
+        pieces: d.targets.length
+      };
     });
   }
 
@@ -795,7 +1299,9 @@ textarea {
     bufData: [], appliedText: '',
     selected: new Set(), interval: 3, avoid: true, colors: {}, currentBuf: null,
     running: false, timer: null, lastAt: 0,
-    count: 0, history: [], lastKey: null, storageOK: true
+    count: 0, history: [], lastKey: null, storageOK: true,
+    mode: 'pairs', ltct: { entries: [], groups: [], appliedText: '' }, ltctSel: new Set(),
+    showClue: true, showAlg: true, currentEntry: null
   };
 
   function load() {
@@ -813,7 +1319,12 @@ textarea {
         selected: Array.from(state.selected),
         interval: state.interval,
         avoid: state.avoid,
-        colors: state.colors
+        colors: state.colors,
+        mode: state.mode,
+        showClue: state.showClue,
+        showAlg: state.showAlg,
+        ltctText: state.ltct.appliedText === LTCT_DEFAULT_TEXT ? null : state.ltct.appliedText,
+        ltctSel: Array.from(state.ltctSel)
       }));
       state.storageOK = true;
     } catch (e) { state.storageOK = false; }
@@ -825,7 +1336,16 @@ textarea {
     return state.bufData.filter(function (b) { return b.count > 0 && state.selected.has(b.name); });
   }
   function totalValid() {
+    if (state.mode === 'ltct') return ltctActive().length;
     return activeBuffers().reduce(function (s, b) { return s + b.count; }, 0);
+  }
+  // LTCT list helpers: the pairs whose first letter is selected, and the selection in use.
+  function ltctActive() {
+    return state.ltct.entries.filter(function (e) { return state.ltctSel.has(e.a); });
+  }
+  function currentSel() { return state.mode === 'ltct' ? state.ltctSel : state.selected; }
+  function groupCount() {
+    return state.ltct.groups.filter(function (g) { return state.ltctSel.has(g.name); }).length;
   }
   function reconcileSelection() {
     var had = state.selected.size > 0;
@@ -842,6 +1362,7 @@ textarea {
   /* ---------- rendering ---------- */
 
   function renderBuffers() {
+    if (state.mode === 'ltct') { renderGroups(); return; }
     el.chips.textContent = '';
     state.bufData.forEach(function (b, i) {
       var li = document.createElement('li');
@@ -867,9 +1388,31 @@ textarea {
       el.chips.appendChild(li);
     });
   }
+  function renderGroups() {
+    el.chips.textContent = '';
+    state.ltct.groups.forEach(function (g, i) {
+      var li = document.createElement('li');
+      var label = document.createElement('label');
+      label.className = 'chip';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.id = 'grp-' + i;
+      cb.value = g.name;
+      cb.checked = state.ltctSel.has(g.name);
+      var nm = document.createElement('span');
+      nm.className = 'chip-name';
+      nm.textContent = g.name;
+      var n = document.createElement('span');
+      n.className = 'chip-n';
+      n.textContent = fmt(g.count);
+      label.appendChild(cb); label.appendChild(nm); label.appendChild(n);
+      li.appendChild(label);
+      el.chips.appendChild(li);
+    });
+  }
   function syncChecks() {
     Array.prototype.forEach.call(el.chips.querySelectorAll('input'), function (cb) {
-      cb.checked = !cb.disabled && state.selected.has(cb.value);
+      cb.checked = !cb.disabled && currentSel().has(cb.value);
     });
   }
 
@@ -877,7 +1420,7 @@ textarea {
     var total = totalValid();
     el.statCount.textContent = fmt(state.count);
     el.statValid.textContent = fmt(total);
-    el.statBuffers.textContent = fmt(activeBuffers().length);
+    el.statBuffers.textContent = fmt(state.mode === 'ltct' ? groupCount() : activeBuffers().length);
     el.startBtn.disabled = !total;
     el.nextBtn.disabled = !total;
   }
@@ -892,9 +1435,11 @@ textarea {
       var li = document.createElement('li');
       var n = document.createElement('span'); n.className = 'hn'; n.textContent = '#' + h.n;
       var p = document.createElement('span'); p.className = 'hp';
-      var a = document.createElement('span'); a.textContent = h.x;
-      var b = document.createElement('span'); b.textContent = h.y;
+      var a = document.createElement('span'); a.textContent = h.d1;
+      var b = document.createElement('span'); b.textContent = h.d2;
       p.appendChild(a); p.appendChild(b);
+      if (h.code) p.classList.add('code');
+      if (h.clue) { var hc = document.createElement('span'); hc.className = 'hc'; hc.textContent = h.clue; p.appendChild(hc); }
       var bb = document.createElement('span'); bb.className = 'hb'; bb.textContent = h.buf;
       styleTag(bb, colorsFor(h.buf));
       li.appendChild(n); li.appendChild(p); li.appendChild(bb);
@@ -908,12 +1453,14 @@ textarea {
     el.l1.textContent = '–'; el.l2.textContent = '–';
     el.bufName.textContent = '—';
     setBox(null);
+    state.currentEntry = null;
+    renderCue();
     el.pair.setAttribute('aria-label', 'No pair yet');
   }
 
   function updateStageMsg() {
     var total = totalValid(), msg;
-    if (!total) msg = 'Select at least one buffer to practice.';
+    if (!total) msg = 'Select at least one ' + (state.mode === 'ltct' ? 'first letter' : 'buffer') + ' to practice.';
     else if (state.running) msg = 'New pair every ' + fmtSec(state.interval) + ' s. Space or Next skips ahead.';
     else if (state.count > 0) msg = 'Paused. Space or Next shows one pair at a time.';
     else msg = 'Press Start for timed practice, or Space for one pair at a time.';
@@ -929,7 +1476,22 @@ textarea {
 
   function rand(n) { return Math.floor(Math.random() * n); }
 
-  function pick() {
+  function pick() { return state.mode === 'ltct' ? pickLtct() : pickPair(); }
+
+  // LTCT list: a random pair from the selected first letters, never the one just shown when others exist.
+  function pickLtct() {
+    var act = ltctActive();
+    if (!act.length) return null;
+    var e, key;
+    for (var tries = 0; tries < 60; tries++) {
+      e = act[rand(act.length)];
+      key = 'LTCT\u0001' + e.code;
+      if (!state.avoid || act.length < 2 || key !== state.lastKey) break;
+    }
+    return { buf: 'LTCT', x: e.a, y: e.b, ltct: true, entry: e, key: key };
+  }
+
+  function pickPair() {
     var act = activeBuffers();
     var total = act.reduce(function (s, b) { return s + b.count; }, 0);
     if (!total) return null;
@@ -941,9 +1503,16 @@ textarea {
         r -= act[k].count;
       }
       var i, j, guard = 0;
-      do { i = rand(b.letters.length); j = rand(b.letters.length); guard++; }
-      while (b.pidx[i] === b.pidx[j] && guard < 100000);
-      cand = { buf: b.name, x: b.letters[i], y: b.letters[j] };
+      do {
+        i = rand(b.letters.length);
+        j = rand(b.letters.length);
+        guard++;
+      } while (
+        (b.pidx[i] === b.pidx[j] ||
+         (b.ltct && (b.first[j] || b.letters[i] === b.letters[j]))) &&
+        guard < 100000
+      );
+      cand = { buf: b.name, x: b.letters[i], y: b.letters[j], ltct: b.ltct };
       cand.key = cand.buf + '\u0001' + cand.x + '\u0001' + cand.y;
       if (!state.avoid || total < 2 || cand.key !== state.lastKey) return cand;
     }
@@ -956,13 +1525,18 @@ textarea {
     state.count++;
     state.lastKey = p.key;
     state.lastAt = performance.now();
-    state.history.unshift({ n: state.count, x: p.x, y: p.y, buf: p.buf });
+    var d1, d2;
+    if (p.entry) { d1 = p.x; d2 = '[' + p.y + ']'; }          // sheet notation: J[O]
+    else { d1 = p.ltct ? '[' + p.x + ']' : p.x; d2 = p.y; }
+    state.history.unshift({ n: state.count, x: p.x, y: p.y, buf: p.buf, d1: d1, d2: d2, code: !!p.entry, clue: p.entry ? p.entry.clue : '' });
     if (state.history.length > HISTORY_MAX) state.history.length = HISTORY_MAX;
     el.drill.classList.remove('idle');
-    el.l1.textContent = p.x; el.l2.textContent = p.y;
+    el.l1.textContent = d1; el.l2.textContent = d2;
     el.bufName.textContent = p.buf;
     setBox(p.buf);
-    el.pair.setAttribute('aria-label', p.x + ' ' + p.y + ', buffer ' + p.buf);
+    el.pair.setAttribute('aria-label', (p.ltct ? d1 + d2 : d1 + ' ' + d2) + ', buffer ' + p.buf);
+    state.currentEntry = p.entry || null;
+    renderCue();
     renderHistory();
     renderStats();
     return true;
@@ -1105,22 +1679,174 @@ textarea {
   el.chips.addEventListener('change', function (e) {
     var cb = e.target;
     if (!cb || cb.type !== 'checkbox') return;
-    if (cb.checked) state.selected.add(cb.value); else state.selected.delete(cb.value);
+    var sel = currentSel();
+    if (cb.checked) sel.add(cb.value); else sel.delete(cb.value);
     save();
     renderStats();
     if (state.running && !totalValid()) pause();
     updateStageMsg();
   });
   el.allBtn.addEventListener('click', function () {
-    state.bufData.forEach(function (b) { if (b.count > 0) state.selected.add(b.name); });
+    if (state.mode === 'ltct') state.ltct.groups.forEach(function (g) { state.ltctSel.add(g.name); });
+    else state.bufData.forEach(function (b) { if (b.count > 0) state.selected.add(b.name); });
     syncChecks(); save(); renderStats(); updateStageMsg();
   });
   el.noneBtn.addEventListener('click', function () {
-    state.selected.clear();
+    currentSel().clear();
     syncChecks(); save(); renderStats();
     if (state.running) pause();
     updateStageMsg();
   });
+
+  /* ---------- LTCT list ---------- */
+
+  // One pair per line: Code <tab> Algorithm <tab> Clue (a "|" also works as the separator).
+  function parseLtct(text) {
+    var entries = [], errors = [], seen = Object.create(null), groups = [], gidx = Object.create(null);
+    function err(line, msg) { errors.push({ line: line, msg: msg }); }
+    String(text).split(/\r?\n/).forEach(function (raw, i) {
+      var ln = i + 1, trimmed = raw.trim();
+      if (!trimmed || trimmed.charAt(0) === '#') return;
+      var parts = raw.indexOf('\t') >= 0 ? raw.split('\t') : raw.split('|');
+      var code = parts[0].trim();
+      var m = /^([^\s\[\]]+)\[([^\s\[\]]+)\]$/.exec(code);
+      if (!m) { err(ln, '"' + code + '" is not a pair code. Write it like J[O]: a letter, then a letter in square brackets.'); return; }
+      if (seen[code] !== undefined) { err(ln, 'The code ' + code + ' is already used on line ' + seen[code] + '.'); return; }
+      seen[code] = ln;
+      var e = {
+        code: code, a: m[1], b: m[2], line: ln,
+        alg: (parts[1] || '').replace(/\s+/g, ' ').trim(),
+        clue: parts.slice(2).join(' ').replace(/\s+/g, ' ').trim()
+      };
+      entries.push(e);
+      if (gidx[e.a] === undefined) { gidx[e.a] = groups.length; groups.push({ name: e.a, count: 0 }); }
+      groups[gidx[e.a]].count++;
+    });
+    if (!entries.length && !errors.length) {
+      err(0, 'The list is empty. Add one pair per line: a code like J[O], a tab, the algorithm, a tab, the clue.');
+    }
+    return { entries: entries, groups: groups, errors: errors };
+  }
+
+  function updateLtctStatus() {
+    var ev = parseLtct(el.ltctText.value);
+    var dirty = el.ltctText.value !== state.ltct.appliedText;
+    el.ltctStatus.textContent = '';
+    function line(cls, msg) {
+      var p = document.createElement('p'); p.className = cls; p.textContent = msg; el.ltctStatus.appendChild(p);
+    }
+    if (ev.errors.length) {
+      line('bad', 'Fix ' + plural(ev.errors.length, 'problem') + ' before applying:');
+      var ul = document.createElement('ul');
+      ev.errors.slice(0, MAX_SHOWN_ERRORS).forEach(function (e) {
+        var li = document.createElement('li');
+        li.textContent = (e.line ? 'Line ' + e.line + ': ' : '') + e.msg;
+        ul.appendChild(li);
+      });
+      if (ev.errors.length > MAX_SHOWN_ERRORS) {
+        var more = document.createElement('li');
+        more.textContent = 'and ' + (ev.errors.length - MAX_SHOWN_ERRORS) + ' more.';
+        ul.appendChild(more);
+      }
+      el.ltctStatus.appendChild(ul);
+    } else {
+      line('ok', plural(ev.entries.length, 'pair') + ', ' + plural(ev.groups.length, 'first letter') + '. ' + (dirty ? 'Changes not applied yet.' : 'Applied and saved.'));
+      var noClue = ev.entries.filter(function (e) { return !e.clue; }).length;
+      var noAlg = ev.entries.filter(function (e) { return !e.alg; }).length;
+      if (noClue) line('note', plural(noClue, 'pair') + ' without a clue.');
+      if (noAlg) line('note', plural(noAlg, 'pair') + ' without an algorithm.');
+    }
+    if (!state.storageOK) line('note', 'This browser is not keeping saved data, so the list will reset when you leave the page.');
+    el.ltctApply.disabled = ev.errors.length > 0;
+    el.ltctRevert.disabled = !dirty;
+  }
+
+  function updateLtctMeta() {
+    el.ltctMeta.textContent = plural(state.ltct.entries.length, 'pair');
+  }
+
+  function installLtct(ev, text) {
+    state.ltct = { entries: ev.entries, groups: ev.groups, appliedText: text };
+    var names = new Set(ev.groups.map(function (g) { return g.name; }));
+    var keep = new Set(Array.from(state.ltctSel).filter(function (n) { return names.has(n); }));
+    state.ltctSel = keep.size ? keep : new Set(names);
+    state.lastKey = null;
+    if (state.mode === 'ltct') renderBuffers();
+    renderStats();
+    updateLtctMeta();
+    if (state.mode === 'ltct' && state.running && !totalValid()) pause();
+    updateStageMsg();
+  }
+
+  el.ltctText.addEventListener('input', updateLtctStatus);
+  el.ltctApply.addEventListener('click', function () {
+    var ev = parseLtct(el.ltctText.value);
+    if (ev.errors.length) return;
+    installLtct(ev, el.ltctText.value);
+    save();
+    updateLtctStatus();
+  });
+  el.ltctRevert.addEventListener('click', function () {
+    el.ltctText.value = state.ltct.appliedText;
+    updateLtctStatus();
+  });
+  el.ltctDefault.addEventListener('click', function () {
+    el.ltctText.value = LTCT_DEFAULT_TEXT;
+    updateLtctStatus();
+  });
+
+  /* ---------- clue and algorithm under the pair ---------- */
+
+  function setCue(node, text, fallback) {
+    node.textContent = text || fallback;
+    node.classList.toggle('none', !text);
+  }
+  function renderCue() {
+    var l = state.mode === 'ltct', e = state.currentEntry;
+    el.pair.classList.toggle('code', l);
+    el.cue.hidden = !l || (!state.showClue && !state.showAlg);
+    el.cueClueRow.hidden = !state.showClue;
+    el.cueAlgRow.hidden = !state.showAlg;
+    setCue(el.cueClue, e ? e.clue : '', e ? 'No clue in your list.' : '—');
+    setCue(el.cueAlg, e ? e.alg : '', e ? 'No algorithm in your list.' : '—');
+  }
+  el.showClue.addEventListener('change', function () { state.showClue = el.showClue.checked; save(); renderCue(); });
+  el.showAlg.addEventListener('change', function () { state.showAlg = el.showAlg.checked; save(); renderCue(); });
+
+  /* ---------- practice mode ---------- */
+
+  function applyModeUI() {
+    var l = state.mode === 'ltct';
+    el.modePairs.classList.toggle('on', !l);
+    el.modePairs.setAttribute('aria-pressed', l ? 'false' : 'true');
+    el.modeLtct.classList.toggle('on', l);
+    el.modeLtct.setAttribute('aria-pressed', l ? 'true' : 'false');
+    el.ltctOpts.hidden = !l;
+    el.schemeBox.hidden = l;
+    el.ltctBox.hidden = !l;
+    el.colorsBox.hidden = l;
+    el.bufH.textContent = l ? 'First letters' : 'Buffers';
+    el.bufNote.textContent = l
+      ? 'Practice only the pairs that start with the letters you select. The number beside each one is how many pairs start with it.'
+      : 'The number beside each buffer is how many ordered pairs it can show.';
+    el.statBuffersLabel.textContent = l ? 'Letters on' : 'Buffers on';
+    renderBuffers();
+    renderStats();
+    renderCue();
+    setBox(state.currentBuf);
+    updateStageMsg();
+  }
+  function setMode(m) {
+    if (m === state.mode) return;
+    if (state.running) pause();
+    state.mode = m;
+    state.count = 0; state.history = []; state.lastKey = null;
+    save();
+    applyModeUI();
+    showIdle(); renderHistory(); renderStats(); updateStageMsg();
+  }
+  el.modePairs.addEventListener('click', function () { setMode('pairs'); });
+  el.modeLtct.addEventListener('click', function () { setMode('ltct'); });
 
   /* ---------- controls and keyboard ---------- */
 
@@ -1183,6 +1909,23 @@ textarea {
       state.selected = new Set([ok[0].name]);
     }
 
+    var ltText = LTCT_DEFAULT_TEXT;
+    if (saved && typeof saved.ltctText === 'string' && !parseLtct(saved.ltctText).errors.length) ltText = saved.ltctText;
+    var lev = parseLtct(ltText);
+    state.ltct = { entries: lev.entries, groups: lev.groups, appliedText: ltText };
+    var gnames = new Set(lev.groups.map(function (g) { return g.name; }));
+    if (saved && Array.isArray(saved.ltctSel)) {
+      state.ltctSel = new Set(saved.ltctSel.filter(function (n) { return gnames.has(n); }));
+    } else {
+      state.ltctSel = new Set(gnames);
+    }
+    if (saved && typeof saved.showClue === 'boolean') state.showClue = saved.showClue;
+    if (saved && typeof saved.showAlg === 'boolean') state.showAlg = saved.showAlg;
+    if (saved && saved.mode === 'ltct') state.mode = 'ltct';
+    el.ltctText.value = ltText;
+    el.showClue.checked = state.showClue;
+    el.showAlg.checked = state.showAlg;
+
     el.text.value = text;
     el.interval.value = String(state.interval);
     el.avoid.checked = state.avoid;
@@ -1197,8 +1940,34 @@ textarea {
     updateSchemeMeta();
     updateSchemeStatus();
     updateStageMsg();
+    updateLtctMeta();
+    updateLtctStatus();
+    applyModeUI();
   })();
 })();
 </script>
 
-</body></html>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const helpToggle = document.getElementById("helpToggle");
+    const helpPanel = document.getElementById("helpPanel");
+
+    if (!helpToggle || !helpPanel) {
+      console.error("Help button or instructions panel not found.");
+      return;
+    }
+
+    helpToggle.addEventListener("click", () => {
+      const isOpening = helpPanel.hidden;
+
+      helpPanel.hidden = !isOpening;
+      helpToggle.textContent = isOpening
+        ? "Hide instructions ▲"
+        : "How to use ▼";
+
+      helpToggle.setAttribute("aria-expanded", String(isOpening));
+    });
+  });
+</script>
+</body>
+</html>
